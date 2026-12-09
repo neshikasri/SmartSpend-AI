@@ -5,7 +5,8 @@ const {
     addTransaction,
     getTransactions,
     updateTransaction,
-    deleteTransaction
+    deleteTransaction,
+    getSummary
 } = require("../controllers/transactionController");
 const protect = require("../middleware/authMiddleware");
 
@@ -18,4 +19,7 @@ router.get("/", protect, getTransactions);
 router.put("/:id", protect, updateTransaction);
 // Delete Transaction API
 router.delete("/:id", protect, deleteTransaction);
+// Dashboard Summary API
+router.get("/summary", protect, getSummary);
+
 module.exports = router;

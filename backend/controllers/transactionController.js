@@ -123,10 +123,58 @@ const deleteTransaction = async (req, res) => {
 };
 
 
+// Get Dashboard Summary
+const getSummary = async (req, res) => {
+    try {
+        // Get transactions of the logged-in user
+        const transactions = await Transaction.find({
+            user: req.user._id
+        });
+
+        let totalIncome = 0;
+        let totalExpenses = 0;
+        const categoryExpenses = {};
+
+        // Calculate totals
+        transactions.forEach((transaction) => {
+
+            if (transaction.type === "income") {
+                totalIncome += transaction.amount;
+            } 
+            else if (transaction.type === "expense") {
+                totalExpenses += transaction.amount;
+
+                // Calculate category-wise expenses
+                if (!categoryExpenses[transaction.category]) {
+                    categoryExpenses[transaction.category] = 0;
+                }
+
+                categoryExpenses[transaction.category] += transaction.amount;
+            }
+        });
+
+        const balance = totalIncome - totalExpenses;
+
+        res.status(200).json({
+            message: "Dashboard summary fetched successfully",
+            totalIncome,
+            totalExpenses,
+            balance,
+            categoryExpenses
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch dashboard summary"
+        });
+    }
+};
+
 // Export all functions
 module.exports = {
     addTransaction,
     getTransactions,
     updateTransaction,
-    deleteTransaction
+    deleteTransaction,
+    getSummary
 };
